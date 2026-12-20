@@ -1,0 +1,7 @@
+# Metalindo Addon Owns Transaction View Selection
+
+The `view_name` field on templates and runtime records, along with transaction-view lookup, is owned by `metalindo_approval`. This addon also owns `approval.transaction.view.able.mixin`, which adds a title based on the transaction model name and applies `view_name` selection to the generic action from `amr_approval`. The Metalindo addon provides the Char field, view-name and model matching, fallback to the base selection, the template default, and the column in the Approval Template list.
+
+`amr_approval` continues to own `approval.transaction.able.mixin` and remains independently installable. Approval models in the base addon use the generic mixin; when `metalindo_approval` is installed, it adds the specialized mixin to approval instances, tasks, and task lines. Without Metalindo, transaction actions use the generic title "Transaction" and the base view selection, which opens the default form unless a base runtime view has been configured. This boundary avoids a dependency from the base addon to a business integration.
+
+The field keeps the same model, name, and type so stored values are reused during an upgrade with `metalindo_approval` installed. Values are not preserved when the addon is uninstalled. Explicit transaction view selection continues to take precedence over the template value; `approval_document_id.view_id` and the legacy CNI field remain unchanged.
