@@ -1,0 +1,13 @@
+{
+  "name": "antareja-base-acceptance",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.19.7",
+    "typescript": "5.9.3"
+  }
+}
