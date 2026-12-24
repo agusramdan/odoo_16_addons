@@ -1,0 +1,90 @@
+<odoo>
+    <record id="reminder_task_view_tree" model="ir.ui.view">
+        <field name="name">reminder.task.view.tree</field>
+        <field name="model">reminder.task</field>
+        <field name="arch" type="xml">
+            <tree string="Approval Reminders" decoration-danger="state == 'failed'">
+                <field name="name"/>
+                <field name="reminder_datetime"/>
+                <field name="receiver_id"/>
+                <field name="server_action_id"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'sent'"
+                       decoration-danger="state == 'failed'"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="reminder_task_view_form" model="ir.ui.view">
+        <field name="name">reminder.task.view.form</field>
+        <field name="model">reminder.task</field>
+        <field name="arch" type="xml">
+            <form string="Approval Reminder">
+                <header>
+                    <button name="action_retry" string="Retry" type="object"
+                            class="oe_highlight" groups="base.group_system"
+                            attrs="{'invisible': [('state', '!=', 'failed')]}"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,processing,sent,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="receiver_id" readonly="1"/>
+                            <field name="reminder_datetime" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="server_action_id" readonly="1"/>
+                            <field name="error_message" readonly="1"
+                                   attrs="{'invisible': [('error_message', '=', False)]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Approval Tasks">
+                            <field name="reminder_task_line_ids" readonly="1">
+                                <tree>
+                                    <field name="approval_task_user_id"/>
+                                    <field name="name"/>
+                                    <field name="document"/>
+                                    <field name="description"/>
+                                    <field name="requester_id"/>
+                                    <field name="assigned_date"/>
+                                    <field name="date"/>
+                                    <field name="aging_display"/>
+                                    <field name="reminder_count"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="reminder_task_view_search" model="ir.ui.view">
+        <field name="name">reminder.task.view.search</field>
+        <field name="model">reminder.task</field>
+        <field name="arch" type="xml">
+            <search string="Approval Reminders">
+                <field name="name"/>
+                <field name="receiver_id"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="sent" string="Sent" domain="[('state', '=', 'sent')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_receiver" string="Receiver" context="{'group_by': 'receiver_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="reminder_task_action" model="ir.actions.act_window">
+        <field name="name">Approval Reminders</field>
+        <field name="res_model">reminder.task</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="reminder_task_view_search"/>
+    </record>
+</odoo>

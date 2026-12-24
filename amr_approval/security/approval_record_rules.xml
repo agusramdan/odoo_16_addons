@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="approval_instance_rule_company" model="ir.rule">
+        <field name="name">approval.instance.rule.company</field>
+        <field name="model_id" ref="model_approval_instance"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="approval_instance_rule_user" model="ir.rule">
+        <field name="name">approval.instance.rule.user</field>
+        <field name="model_id" ref="model_approval_instance"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">
+            ['|', '|', '|', '|', '|', '|', '|', '|',
+                ('requester_id', '=', user.id),
+                ('approval_task_line.user_execution_id', '=', user.id),
+                ('approval_task_line.responsible_user_id', '=', user.id),
+                ('approval_task_line.user_id', '=', user.id),
+                ('approval_task_line.user_ids', 'in', user.id),
+                ('approval_task_line.group_id.users', 'in', user.id),
+                ('approval_task_line.group_ids.users', 'in', user.id),
+                ('approval_task_line.approval_task_id.approval_access_user_ids', 'in', user.id),
+                ('approval_task_line.approval_task_id.delegate_approval_user_ids', 'in', user.id)]
+        </field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="approval_instance_rule_admin" model="ir.rule">
+        <field name="name">approval.instance.rule.admin</field>
+        <field name="model_id" ref="model_approval_instance"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="approval_task_line_rule_company" model="ir.rule">
+        <field name="name">approval.task.line.rule.company</field>
+        <field name="model_id" ref="model_approval_task_line"/>
+        <field name="domain_force">
+            ['|', '&amp;',
+                ('approval_instance_id', '!=', False),
+                ('approval_instance_id.company_id', 'in', company_ids + [False]),
+            '&amp;',
+                ('approval_instance_id', '=', False),
+                ('approval_task_id.company_id', 'in', company_ids + [False])]
+        </field>
+    </record>
+    <record id="approval_task_line_rule_user" model="ir.rule">
+        <field name="name">approval.task.line.rule.user</field>
+        <field name="model_id" ref="model_approval_task_line"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">
+            ['|', '|', '|', '|', '|', '|', '|', '|',
+                ('requester_id', '=', user.id),
+                ('user_execution_id', '=', user.id),
+                ('responsible_user_id', '=', user.id),
+                ('user_id', '=', user.id),
+                ('user_ids', 'in', user.id),
+                ('group_id.users', 'in', user.id),
+                ('group_ids.users', 'in', user.id),
+                ('approval_task_id.approval_access_user_ids', 'in', user.id),
+                ('approval_task_id.delegate_approval_user_ids', 'in', user.id)]
+        </field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="approval_task_line_rule_admin" model="ir.rule">
+        <field name="name">approval.task.line.rule.admin</field>
+        <field name="model_id" ref="model_approval_task_line"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="approval_task_rule_company" model="ir.rule">
+        <field name="name">approval.task.rule.company</field>
+        <field name="model_id" ref="model_approval_task"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="approval_task_rule_user" model="ir.rule">
+        <field name="name">approval.task.rule.user</field>
+        <field name="model_id" ref="model_approval_task"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">
+            ['|', '|',
+                ('requester_id', '=', user.id),
+                ('approval_access_user_ids', 'in', user.id),
+                ('delegate_approval_user_ids', 'in', user.id)]
+        </field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="approval_task_rule_admin" model="ir.rule">
+        <field name="name">approval.task.rule.admin</field>
+        <field name="model_id" ref="model_approval_task"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="approval_task_user_rule_company" model="ir.rule">
+        <field name="name">approval.task.user.rule.company</field>
+        <field name="model_id" ref="model_approval_task_user"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="approval_audit_log_rule_company" model="ir.rule">
+        <field name="name">approval.audit.log.rule.company</field>
+        <field name="model_id" ref="model_approval_audit_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="approval_audit_log_rule_user" model="ir.rule">
+        <field name="name">approval.audit.log.rule.user</field>
+        <field name="model_id" ref="model_approval_audit_log"/>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+        <field name="domain_force">
+            ['|', '|', '|', '|', '|',
+                ('requester_id', '=', user.id),
+                ('requestor_id', '=', user.id),
+                ('user_id', '=', user.id),
+                ('delegator_user_id', '=', user.id),
+                ('delegatee_user_id', '=', user.id),
+                ('approval_task_user_id.user_id', '=', user.id)]
+        </field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="approval_audit_log_rule_admin" model="ir.rule">
+        <field name="name">approval.audit.log.rule.admin</field>
+        <field name="model_id" ref="model_approval_audit_log"/>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+</odoo>

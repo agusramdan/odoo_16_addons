@@ -1,0 +1,41 @@
+<odoo>
+    <record id="approval_task_user_migration_view_form" model="ir.ui.view">
+        <field name="name">approval.task.user.migration.form</field>
+        <field name="model">approval.task.user.migration</field>
+        <field name="arch" type="xml">
+            <form string="Migrate Approval Assignments">
+                <group attrs="{'invisible': [('state', '=', 'done')]}">
+                    <field name="new_assigned"/>
+                    <field name="scope" widget="radio"/>
+                    <field name="user_id" options="{'no_create': True, 'no_open': True}"/>
+                    <field name="task_ids" widget="many2many_tags" attrs="{'invisible': [('scope', '!=', 'selected')], 'required': [('scope', '=', 'selected')]}"/>
+                </group>
+                <group string="Migration Result" attrs="{'invisible': [('state', '!=', 'done')]}">
+                    <field name="processed_count"/>
+                    <field name="created_count"/>
+                    <field name="archived_count" string="Archived assignments"/>
+                    <field name="skipped_count"
+                           help="For selected tasks, includes tasks outside the allowed companies, inactive tasks, and tasks without a matching group. For all active tasks, includes tasks without a matching group."/>
+                    <field name="no_recipient_count"/>
+                </group>
+                <field name="state" invisible="1"/>
+                <footer>
+                    <button name="action_migrate" string="Migrate" type="object" class="btn-primary"
+                            confirm="Create missing assignments for eligible active tasks?"
+                            attrs="{'invisible': [('state', '=', 'done')]}"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="approval_task_user_migration_action" model="ir.actions.act_window">
+        <field name="name">Migrate Approval Assignments</field>
+        <field name="res_model">approval.task.user.migration</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="groups_id" eval="[(4, ref('base.group_system'))]"/>
+    </record>
+    <menuitem id="approval_task_user_migration_menu" name="Migrate Approval Assignments"
+              parent="main_management_manager" action="approval_task_user_migration_action"
+              groups="base.group_system" sequence="11"/>
+</odoo>
