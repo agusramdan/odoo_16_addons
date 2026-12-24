@@ -16,7 +16,7 @@ services:
       retries: 20
 
   odoo:
-    image: odoo-smelter15:15.0
+    image: odoo-community15:15.0
     build:
       context: .
       dockerfile: Dockerfile

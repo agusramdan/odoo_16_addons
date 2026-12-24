@@ -1,10 +1,10 @@
 #!/bin/bash
-# odoo-ctl.sh - start/stop helper untuk stack Odoo worktree (Paseo ADE)
+# odoo-ctl.sh - lifecycle helper for Odoo worktree stacks in Paseo ADE
 # Usage: ./.agents/skills/odoo-devenv/odoo-ctl.sh setup <13|13.0|...|20|20.0>
 #        ./.agents/skills/odoo-devenv/odoo-ctl.sh start|stop|down|restart|status|init|reset|logs|dbname
 #        ./.agents/skills/odoo-devenv/odoo-ctl.sh install <modules>|upgrade <modules>|update-list
-# Jalankan dari root worktree; script memilih konfigurasi worktree aktif.
-# DB name otomatis = nama worktree (folder) = nama branch (slug), mis. approval-00001.
+# Run from the worktree root; the script selects the active worktree configuration.
+# The database name is the normalized worktree name (matching the branch slug), e.g. odoo-community-00013.
 set -e
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null)" || {
@@ -279,7 +279,7 @@ for file in compose.yaml odoo.conf; do
   fi
 done
 
-# muat .env.compose ke shell:
+# Load .env.compose into the shell:
 set -a
 . <(grep -E '^[A-Za-z_][A-Za-z0-9_]*=' .env.compose)
 set +a
@@ -302,13 +302,13 @@ DB_PASS="${DB_PASSWORD:-odoo}"
 ALIAS="${STACK_ALIAS:-odoo-$WORKTREE_NAME}"
 PORT="${ODOO_HTTP_PORT:-18269}"
 IP="${PASEO_IP:-}"
-URL="http://$ALIAS:8069"          # utama: dari dalam ADE
-LOCAL="http://127.0.0.1:$PORT"    # dari browser client Windows via SSH tunnel
-URLIP="http://$IP:8069"           # dari browser client Windows bila di jaringan VPS/VPN
+URL="http://$ALIAS:8069"          # primary URL from within ADE
+LOCAL="http://127.0.0.1:$PORT"    # Windows browser access through an SSH tunnel
+URLIP="http://$IP:8069"           # Windows browser access over the VPS/VPN network
 
-# jalankan odoo CLI dalam container sementara (bekerja walau service odoo mati):
-# Jalankan odoo CLI di container odoo yang sudah jalan (hindari compose run:
-# port mapping + ipv4 statis container run bentrok dgn container odoo aktif).
+# Run Odoo CLI commands inside the service container, starting it if needed.
+# Use compose exec to avoid port and static IP conflicts from compose run.
+
 ensure_odoo_up() {
   if ! docker compose $ENV ps --status running --services 2>/dev/null | grep -qx odoo; then
     docker compose $ENV up -d odoo >/dev/null 2>&1
@@ -340,11 +340,11 @@ case "$1" in
     echo "UP  -> $URL"
     banner
     ;;
-  stop)   # stop tanpa hapus data (cepat, lanjutkan besok dgn start)
+  stop)   # Stop without removing data; start the stack again later.
     docker compose $ENV stop
     echo "STOPPED (data tersimpan)"
     ;;
-  down)   # matikan + hapus volume DB (pola hybrid, hemat RAM)
+  down)   # Stop the stack and remove the database volume to reduce RAM usage.
     docker compose $ENV down -v
     echo "DOWN (volume DB dihapus)"
     ;;
@@ -354,7 +354,7 @@ case "$1" in
   status)
     docker compose $ENV ps
     ;;
-  init)   # init database dev (sekali, sebelum dipakai pertama kali)
+  init)   # Initialize the development database before first use.
     docker compose $ENV up -d db
     sleep 5
     odoo_cli -i base,web --without-demo=all --stop-after-init
@@ -375,12 +375,12 @@ case "$1" in
     docker compose $ENV up -d
     echo "UPGRADED '$MODS' -> $URL"
     ;;
-  update-list)  # refresh daftar Apps (setelah taruh addon baru di addons path)
+  update-list)  # Refresh the Apps list after adding an addon to the addons path.
     odoo_cli -u base --stop-after-init
     docker compose $ENV up -d
     echo "APPS LIST UPDATED -> $URL"
     ;;
-  reset)  # hapus DB & volume, lalu init ulang dari nol
+  reset)  # Delete the database and volume, then initialize from scratch.
     docker compose $ENV down -v
     "$0" init
     ;;
@@ -392,7 +392,7 @@ case "$1" in
     echo "       ./.agents/skills/odoo-devenv/odoo-ctl.sh start|stop|down|restart|status|init|reset|logs|dbname"
     echo "       ./.agents/skills/odoo-devenv/odoo-ctl.sh install <module1,module2>   # install addons"
     echo "       ./.agents/skills/odoo-devenv/odoo-ctl.sh upgrade <module1,module2|all>  # upgrade addons"
-    echo "       ./.agents/skills/odoo-devenv/odoo-ctl.sh update-list                 # refresh daftar Apps"
+    echo "       ./.agents/skills/odoo-devenv/odoo-ctl.sh update-list                 # refresh the Apps list"
     echo "  URL: $URL | db: $DB_NAME"
     ;;
 esac
