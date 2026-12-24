@@ -1,11 +1,11 @@
 ---
 name: odoo-guidelines
 description: >-
-  House rules for Odoo addon code: module structure, manifest, Python/ORM,
-  fields, controllers, XML views and data, QWeb reports, access rights and
-  record rules, performance, tests. Use when writing or reviewing any file in
-  an Odoo addon outside static/ (for the JavaScript, Owl templates and SCSS
-  under static/, see odoo-web-guidelines).
+  House rules for Odoo addon code: which module code goes in, module
+  structure, manifest, Python/ORM, fields, controllers, XML views and data,
+  QWeb reports, access rights and record rules, performance, tests. Use when
+  writing or reviewing any file in an Odoo addon outside static/ (for the
+  JavaScript, Owl templates and SCSS under static/, see odoo-web-guidelines).
 ---
 
 # Odoo addon guidelines
