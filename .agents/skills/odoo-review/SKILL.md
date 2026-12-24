@@ -64,6 +64,14 @@ The review is complete when every changed file is mapped, every mapped section
 has been read, every hunk has had both passes, and every finding names its
 section or its failure scenario.
 
+## Product intent
+
+Before writing findings, read `docs/backlog.md` and the directly relevant specs,
+ADRs, and source comments in the reviewed checkout. Treat documented behavior as
+product intent: do not flag the stated behavior by itself as a defect. Still
+check whether the implementation grants broader access or causes side effects
+beyond the documented scope.
+
 ## Stable vs master
 
 In a *stable* version, the existing file style supersedes the guidelines: keep
